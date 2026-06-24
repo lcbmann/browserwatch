@@ -1,0 +1,126 @@
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from './constants';
+import type { ArenaMap, MapId } from './types';
+
+export const ARENA_MAPS: ArenaMap[] = [
+  {
+    id: 'crossfire',
+    name: 'Crossfire Depot',
+    description: 'Balanced center fight with side cover and clean firing lanes.',
+    floor: '#151b20',
+    grid: 'rgba(255, 255, 255, 0.035)',
+    wallFill: '#2e3740',
+    wallStroke: '#47525e',
+    accent: '#f5d65c',
+    playerSpawn: { x: 180, y: CANVAS_HEIGHT / 2 },
+    blueSpawns: [
+      { x: 135, y: 270 },
+      { x: 110, y: 450 },
+      { x: 230, y: 215 },
+      { x: 240, y: 505 },
+    ],
+    redSpawns: [
+      { x: 1080, y: 250 },
+      { x: 1110, y: 360 },
+      { x: 1080, y: 470 },
+      { x: 1160, y: 360 },
+    ],
+    controlPoint: { x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2, radius: 92 },
+    walls: [
+      { x: 355, y: 130, width: 150, height: 38 },
+      { x: 360, y: 552, width: 165, height: 38 },
+      { x: 765, y: 130, width: 150, height: 38 },
+      { x: 755, y: 552, width: 165, height: 38 },
+      { x: 585, y: 214, width: 38, height: 128 },
+      { x: 657, y: 378, width: 38, height: 128 },
+      { x: 170, y: 235, width: 80, height: 250 },
+      { x: 1030, y: 235, width: 80, height: 250 },
+    ],
+    cover: [
+      { x: 536, y: 332, width: 70, height: 56 },
+      { x: 674, y: 332, width: 70, height: 56 },
+    ],
+  },
+  {
+    id: 'warehouse',
+    name: 'Freight Yard',
+    description: 'Crate clusters, angled rotations, and short-range brawls.',
+    floor: '#171914',
+    grid: 'rgba(199, 230, 144, 0.045)',
+    wallFill: '#36402d',
+    wallStroke: '#647450',
+    accent: '#b5e36d',
+    playerSpawn: { x: 155, y: 585 },
+    blueSpawns: [
+      { x: 105, y: 500 },
+      { x: 230, y: 610 },
+      { x: 130, y: 425 },
+      { x: 300, y: 560 },
+    ],
+    redSpawns: [
+      { x: 1085, y: 120 },
+      { x: 1130, y: 220 },
+      { x: 1160, y: 320 },
+      { x: 1055, y: 265 },
+    ],
+    controlPoint: { x: 650, y: 352, radius: 100 },
+    walls: [
+      { x: 275, y: 120, width: 72, height: 190 },
+      { x: 420, y: 96, width: 220, height: 42 },
+      { x: 760, y: 96, width: 220, height: 42 },
+      { x: 932, y: 246, width: 72, height: 190 },
+      { x: 286, y: 470, width: 230, height: 42 },
+      { x: 650, y: 570, width: 260, height: 42 },
+      { x: 590, y: 246, width: 52, height: 82 },
+      { x: 700, y: 392, width: 52, height: 82 },
+    ],
+    cover: [
+      { x: 500, y: 256, width: 54, height: 54 },
+      { x: 804, y: 408, width: 54, height: 54 },
+      { x: 620, y: 168, width: 96, height: 34 },
+      { x: 574, y: 512, width: 96, height: 34 },
+    ],
+  },
+  {
+    id: 'gardens',
+    name: 'Neon Gardens',
+    description: 'Open center with symmetric pockets and long diagonal shots.',
+    floor: '#161822',
+    grid: 'rgba(128, 198, 255, 0.04)',
+    wallFill: '#293047',
+    wallStroke: '#596b9a',
+    accent: '#6ce6ff',
+    playerSpawn: { x: 150, y: 160 },
+    blueSpawns: [
+      { x: 210, y: 120 },
+      { x: 110, y: 250 },
+      { x: 292, y: 160 },
+      { x: 185, y: 320 },
+    ],
+    redSpawns: [
+      { x: 1120, y: 560 },
+      { x: 1050, y: 620 },
+      { x: 1160, y: 440 },
+      { x: 1000, y: 520 },
+    ],
+    controlPoint: { x: 640, y: 360, radius: 104 },
+    walls: [
+      { x: 270, y: 230, width: 170, height: 34 },
+      { x: 840, y: 456, width: 170, height: 34 },
+      { x: 270, y: 456, width: 170, height: 34 },
+      { x: 840, y: 230, width: 170, height: 34 },
+      { x: 524, y: 116, width: 34, height: 136 },
+      { x: 722, y: 468, width: 34, height: 136 },
+      { x: 524, y: 468, width: 34, height: 136 },
+      { x: 722, y: 116, width: 34, height: 136 },
+    ],
+    cover: [
+      { x: 604, y: 316, width: 72, height: 88 },
+      { x: 160, y: 520, width: 118, height: 36 },
+      { x: 1002, y: 164, width: 118, height: 36 },
+    ],
+  },
+];
+
+export function getArenaMap(id: MapId): ArenaMap {
+  return ARENA_MAPS.find((map) => map.id === id) ?? ARENA_MAPS[0];
+}

@@ -22,6 +22,11 @@ export const CONTROL_POINT = {
 export const CONTROL_SCORE_PER_SECOND = 8;
 export const WIN_SCORE = 100;
 export const RESPAWN_SECONDS = 2.8;
+export const BLUE_BOT_COUNT = 4;
+export const RED_BOT_COUNT = 5;
+export const ULTIMATE_DAMAGE_CHARGE_FACTOR = 0.34;
+export const ULTIMATE_HEAL_CHARGE_FACTOR = 0.24;
+export const KILL_FEED_SECONDS = 5;
 
 export const BOT_SIGHT_RANGE = 620;
 export const BOT_STOP_RANGE = 280;
@@ -44,3 +49,4 @@ export const PROJECTILE_RADIUS = 5;
 export const PELLET_RADIUS = 3.5;
 export const DASH_DECAY_PER_FRAME = 0.88;
 export const DAMAGE_REDUCTION_SECONDS = 1.8;
+export const BURN_TICK_SECONDS = 0.2;

@@ -1,8 +1,11 @@
 import type { Game } from './Game';
 
 export type Team = 'blue' | 'red';
-export type HeroType = 'ranger' | 'bulwark' | 'medic';
+export type HeroType = 'ranger' | 'bulwark' | 'medic' | 'striker' | 'warden' | 'shade';
 export type ControlOwner = Team | 'neutral';
+export type HeroRole = 'Damage' | 'Tank' | 'Support' | 'Control' | 'Flank';
+export type HeroShape = 'circle' | 'shield' | 'cross' | 'triangle' | 'hex' | 'diamond';
+export type MapId = 'crossfire' | 'warehouse' | 'gardens';
 
 export interface Vector2 {
   x: number;
@@ -16,10 +19,36 @@ export interface Rect {
   height: number;
 }
 
+export interface ArenaMap {
+  id: MapId;
+  name: string;
+  description: string;
+  floor: string;
+  grid: string;
+  wallFill: string;
+  wallStroke: string;
+  accent: string;
+  playerSpawn: Vector2;
+  blueSpawns: Vector2[];
+  redSpawns: Vector2[];
+  controlPoint: {
+    x: number;
+    y: number;
+    radius: number;
+  };
+  walls: Rect[];
+  cover: Rect[];
+}
+
 export interface Actor {
   id: number;
   team: Team;
+  heroType: HeroType;
   heroName: string;
+  role: HeroRole;
+  color: string;
+  accent: string;
+  shape: HeroShape;
   position: Vector2;
   velocity: Vector2;
   dashVelocity: Vector2;
@@ -29,6 +58,10 @@ export interface Actor {
   speed: number;
   health: number;
   maxHealth: number;
+  ammo: number;
+  maxAmmo: number;
+  reloadTimer: number;
+  reloadDuration: number;
   alive: boolean;
   respawnTimer: number;
   primaryCooldown: number;
@@ -36,22 +69,42 @@ export interface Actor {
   shiftCooldown: number;
   damageReductionTimer: number;
   damageReductionMultiplier: number;
+  slowTimer: number;
+  slowMultiplier: number;
+  burnTimer: number;
+  burnDamagePerSecond: number;
+  ultimateCharge: number;
+  eliminations: number;
+  deaths: number;
+  damageDone: number;
+  healingDone: number;
+  objectiveTime: number;
 }
 
 export interface HeroDefinition {
   type: HeroType;
   name: string;
+  role: HeroRole;
+  tagline: string;
+  primaryLabel: string;
   maxHealth: number;
   speed: number;
   radius: number;
+  color: string;
+  accent: string;
+  shape: HeroShape;
+  magazineSize: number;
+  reloadSeconds: number;
   primaryCooldown: number;
   abilityCooldown: number;
   shiftCooldown: number;
   abilityLabel: string;
   shiftLabel: string;
+  ultimateLabel: string;
   primary: (actor: Actor, aim: Vector2, game: Game) => void;
   ability: (actor: Actor, aim: Vector2, game: Game) => void;
   shift: (actor: Actor, aim: Vector2, game: Game) => void;
+  ultimate: (actor: Actor, aim: Vector2, game: Game) => void;
 }
 
 export const vec = (x = 0, y = 0): Vector2 => ({ x, y });

@@ -10,9 +10,23 @@ import { CombatSystem } from '../systems/CombatSystem';
 import { ObjectiveSystem } from '../systems/ObjectiveSystem';
 import { Input } from './Input';
 import { Renderer } from './Renderer';
-import { WALLS, WIN_SCORE } from './constants';
-import type { Actor, HeroType, Team, Vector2 } from './types';
+import {
+  BLUE_BOT_COUNT,
+  KILL_FEED_SECONDS,
+  RED_BOT_COUNT,
+  ULTIMATE_DAMAGE_CHARGE_FACTOR,
+  ULTIMATE_HEAL_CHARGE_FACTOR,
+  WIN_SCORE,
+} from './constants';
+import { getArenaMap } from './maps';
+import type { Actor, ArenaMap, HeroType, MapId, Team, Vector2 } from './types';
 import { distance } from './types';
+
+export interface KillFeedEvent {
+  text: string;
+  team: Team;
+  time: number;
+}
 
 export class Game {
   readonly input: Input;
@@ -20,21 +34,39 @@ export class Game {
   readonly collision: CollisionSystem;
   readonly combat = new CombatSystem();
   readonly objective = new ObjectiveSystem();
-  readonly walls = WALLS.map((wall) => new Wall(wall));
-  readonly controlPoint = new ControlPoint();
+  readonly map: ArenaMap;
+  readonly walls: Wall[];
+  readonly controlPoint: ControlPoint;
   readonly player: Player;
-  readonly bots: Bot[] = [new Bot(0), new Bot(1), new Bot(2)];
+  readonly bots: Bot[];
   readonly projectiles: Projectile[] = [];
   readonly effects: AbilityEffect[] = [];
+  readonly killFeed: KillFeedEvent[] = [];
   winner: Team | null = null;
+  overtime = false;
+  matchTime = 0;
   private frameId = 0;
   private lastTime = 0;
 
-  constructor(canvas: HTMLCanvasElement, heroType: HeroType) {
+  constructor(canvas: HTMLCanvasElement, heroType: HeroType, mapId: MapId) {
     this.input = new Input(canvas);
     this.renderer = new Renderer(canvas);
+    this.map = getArenaMap(mapId);
+    this.walls = [...this.map.walls, ...this.map.cover].map((wall) => new Wall(wall));
+    this.controlPoint = new ControlPoint(this.map.controlPoint);
     this.collision = new CollisionSystem(this);
-    this.player = new Player(createHero(heroType));
+    this.player = new Player(createHero(heroType), this.map.playerSpawn);
+    const blueHeroes: HeroType[] = ['bulwark', 'medic', 'ranger', 'warden'];
+    const redHeroes: HeroType[] = ['striker', 'bulwark', 'medic', 'warden', 'shade'];
+    const blueBots = Array.from(
+      { length: BLUE_BOT_COUNT },
+      (_, index) => new Bot('blue', createHero(blueHeroes[index % blueHeroes.length]), index, this.map.blueSpawns[index % this.map.blueSpawns.length]),
+    );
+    const redBots = Array.from(
+      { length: RED_BOT_COUNT },
+      (_, index) => new Bot('red', createHero(redHeroes[index % redHeroes.length]), index, this.map.redSpawns[index % this.map.redSpawns.length]),
+    );
+    this.bots = [...blueBots, ...redBots];
   }
 
   get actors(): Actor[] {
@@ -59,26 +91,60 @@ export class Game {
     this.effects.push(effect);
   }
 
-  damageInRadius(sourceTeam: Team, position: Vector2, radius: number, damage: number): void {
+  findActorById(id: number | undefined): Actor | undefined {
+    return id === undefined ? undefined : this.actors.find((actor) => actor.id === id);
+  }
+
+  damageActor(target: Actor, amount: number, sourceId?: number): void {
+    const source = this.findActorById(sourceId);
+    const killed = this.combat.damage(target, amount);
+
+    if (source && source.team !== target.team) {
+      source.damageDone += amount;
+      source.ultimateCharge = Math.min(100, source.ultimateCharge + amount * ULTIMATE_DAMAGE_CHARGE_FACTOR);
+    }
+
+    if (killed) {
+      if (source && source.team !== target.team) {
+        source.eliminations += 1;
+        source.ultimateCharge = Math.min(100, source.ultimateCharge + 18);
+        this.pushKillFeed(`${source.heroName} eliminated ${target.heroName}`, source.team);
+      } else {
+        this.pushKillFeed(`${target.heroName} was eliminated`, target.team === 'blue' ? 'red' : 'blue');
+      }
+    }
+  }
+
+  healActor(target: Actor, amount: number, sourceId?: number): void {
+    const healed = this.combat.heal(target, amount);
+    const source = this.findActorById(sourceId);
+
+    if (source && healed > 0) {
+      source.healingDone += healed;
+      source.ultimateCharge = Math.min(100, source.ultimateCharge + healed * ULTIMATE_HEAL_CHARGE_FACTOR);
+    }
+  }
+
+  damageInRadius(sourceTeam: Team, position: Vector2, radius: number, damage: number, sourceId?: number): void {
     for (const actor of this.actors) {
       if (actor.team === sourceTeam || !actor.alive) {
         continue;
       }
 
       if (distance(actor.position, position) <= radius + actor.radius) {
-        this.combat.damage(actor, damage);
+        this.damageActor(actor, damage, sourceId);
       }
     }
   }
 
-  healInRadius(team: Team, position: Vector2, radius: number, amount: number): void {
+  healInRadius(team: Team, position: Vector2, radius: number, amount: number, sourceId?: number): void {
     for (const actor of this.actors) {
       if (actor.team !== team || !actor.alive) {
         continue;
       }
 
       if (distance(actor.position, position) <= radius + actor.radius) {
-        this.combat.heal(actor, amount);
+        this.healActor(actor, amount, sourceId);
       }
     }
   }
@@ -98,6 +164,7 @@ export class Game {
       return;
     }
 
+    this.matchTime += dt;
     this.player.update(this, dt);
     for (const bot of this.bots) {
       bot.update(this, dt);
@@ -113,6 +180,7 @@ export class Game {
 
     this.resolveProjectileHits();
     this.objective.update(this.controlPoint, this.actors, dt);
+    this.updateKillFeed(dt);
     this.removeDeadTransientState();
     this.updateWinner();
   }
@@ -144,7 +212,7 @@ export class Game {
         }
 
         if (distance(actor.position, projectile.position) <= actor.radius + projectile.radius) {
-          this.combat.damage(actor, projectile.damage);
+          this.damageActor(actor, projectile.damage, projectile.ownerId);
           projectile.alive = false;
           break;
         }
@@ -167,10 +235,35 @@ export class Game {
   }
 
   private updateWinner(): void {
+    this.overtime =
+      this.controlPoint.contested &&
+      (this.controlPoint.blueScore >= WIN_SCORE || this.controlPoint.redScore >= WIN_SCORE);
+
+    if (this.overtime) {
+      return;
+    }
+
     if (this.controlPoint.blueScore >= WIN_SCORE) {
       this.winner = 'blue';
     } else if (this.controlPoint.redScore >= WIN_SCORE) {
       this.winner = 'red';
+    }
+  }
+
+  private pushKillFeed(text: string, team: Team): void {
+    this.killFeed.unshift({ text, team, time: KILL_FEED_SECONDS });
+    this.killFeed.splice(5);
+  }
+
+  private updateKillFeed(dt: number): void {
+    for (const event of this.killFeed) {
+      event.time -= dt;
+    }
+
+    for (let index = this.killFeed.length - 1; index >= 0; index -= 1) {
+      if (this.killFeed[index].time <= 0) {
+        this.killFeed.splice(index, 1);
+      }
     }
   }
 }

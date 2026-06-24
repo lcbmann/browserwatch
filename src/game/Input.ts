@@ -8,6 +8,8 @@ export class Input {
   primaryHeld = false;
   private abilityQueued = false;
   private shiftQueued = false;
+  private reloadQueued = false;
+  private ultimateQueued = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -46,11 +48,31 @@ export class Input {
     return queued;
   }
 
+  consumeReload(): boolean {
+    const queued = this.reloadQueued;
+    this.reloadQueued = false;
+    return queued;
+  }
+
+  consumeUltimate(): boolean {
+    const queued = this.ultimateQueued;
+    this.ultimateQueued = false;
+    return queued;
+  }
+
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     this.keys.add(event.code);
 
     if (!event.repeat && event.code === 'KeyE') {
       this.abilityQueued = true;
+    }
+
+    if (!event.repeat && event.code === 'KeyR') {
+      this.reloadQueued = true;
+    }
+
+    if (!event.repeat && event.code === 'KeyQ') {
+      this.ultimateQueued = true;
     }
 
     if (!event.repeat && (event.code === 'ShiftLeft' || event.code === 'ShiftRight')) {

@@ -1,6 +1,6 @@
 # Browserwatch MVP
 
-A minimal browser-based 2D top-down hero shooter prototype built with TypeScript, Vite, and HTML Canvas. The MVP focuses on readable arena combat, hero abilities, bots, respawns, and a central control point objective.
+A browser-based 2D top-down hero shooter prototype built with TypeScript, Vite, and HTML Canvas. The current version focuses on readable `.io` arena combat, role-distinct heroes, local bots, multiple maps, respawns, ability effects, and a central control point objective.
 
 ## Run
 
@@ -36,20 +36,34 @@ If you rename the repository or use a custom domain, update `base` in `vite.conf
 - Left click: primary fire
 - Right click or `E`: hero ability
 - `Shift`: mobility or defensive ability
+- `R`: reload
+- `Q`: ultimate ability
 
 ## Heroes
 
 - Ranger: rifle primary, delayed grenade, short combat roll.
 - Bulwark: shotgun primary, temporary projectile shield, brief damage reduction.
 - Medic: weak projectile primary, blue-team healing pulse, backward dash.
+- Striker: fast burst SMG, micro rocket fan, blink dash.
+- Warden: heavy pulse orb, slowing gravity well, defensive anchor.
+- Shade: precision shard, rail shot with burn, evasive phase step.
+
+## Maps
+
+- Crossfire Depot: balanced center fight with side cover and firing lanes.
+- Freight Yard: crate clusters and short-range brawl angles.
+- Neon Gardens: open center with diagonal shots and symmetric pockets.
 
 ## Current Features
 
 - Top-down canvas arena with rectangular walls and projectile collision.
-- One blue player versus three red bots.
-- Red bots move toward the control point and shoot when they have line of sight.
+- Improved main menu with hero and map selection.
+- One blue player with four blue ally bots versus five red bots.
+- Bots move toward the control point, pick enemy targets, shoot when they have line of sight, reload, use abilities, and spend ultimates.
+- Role-readable hero silhouettes, colors, health bars, shields, beams, fields, explosions, burn, and slow indicators.
+- Ammo, reload timing, ultimate charge, kill feed, K/D, damage, healing, alive team counts, and objective time tracking.
 - Health, damage, death, and timed respawn.
-- Central circular control point that scores for the sole team inside the zone.
+- Central circular control point that scores for the sole team inside the zone, with overtime if the point is contested at 100.
 - First team to 100 wins.
 - Simple HUD for hero, health, cooldowns, point owner, and score.
 

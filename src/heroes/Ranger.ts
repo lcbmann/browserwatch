@@ -8,20 +8,30 @@ import type { Game } from '../game/Game';
 export const createRanger = (): HeroDefinition => ({
   type: 'ranger',
   name: 'Ranger',
+  role: 'Damage',
+  tagline: 'Reliable mid-range rifle and explosive area pressure.',
+  primaryLabel: 'Rifle',
   maxHealth: 150,
   speed: 235,
   radius: 18,
+  color: '#3da5ff',
+  accent: '#d8f0ff',
+  shape: 'circle',
+  magazineSize: 30,
+  reloadSeconds: 1.25,
   primaryCooldown: 0.18,
   abilityCooldown: 6.5,
   shiftCooldown: 4.2,
   abilityLabel: 'Grenade',
   shiftLabel: 'Roll',
+  ultimateLabel: 'Artillery',
   primary: (actor, aim, game) => fireRifle(actor, aim, game),
   ability: (actor, aim, game) => throwGrenade(actor, aim, game),
   shift: (actor, aim) => {
     const direction = length(actor.lastMove) > 0.1 ? actor.lastMove : aim;
     actor.dashVelocity = add(actor.dashVelocity, scale(direction, 420));
   },
+  ultimate: (actor, aim, game) => artilleryBarrage(actor, aim, game),
 });
 
 export function fireRifle(actor: Actor, aim: Vector2, game: Game): void {
@@ -45,11 +55,31 @@ function throwGrenade(actor: Actor, aim: Vector2, game: Game): void {
   game.addEffect(
     new GrenadeEffect({
       team: actor.team,
+      ownerId: actor.id,
       position: start,
       velocity: scale(normalize(aim), 360),
       timer: 0.82,
       damage: 58,
       explosionRadius: 96,
+      color: 'rgba(255, 179, 71, 0.48)',
     }),
   );
+}
+
+function artilleryBarrage(actor: Actor, aim: Vector2, game: Game): void {
+  for (let index = 0; index < 4; index += 1) {
+    const offset = add(scale(aim, 170 + index * 78), scale({ x: -aim.y, y: aim.x }, (index - 1.5) * 34));
+    game.addEffect(
+      new GrenadeEffect({
+        team: actor.team,
+        ownerId: actor.id,
+        position: add(actor.position, offset),
+        velocity: scale(aim, 0),
+        timer: 0.35 + index * 0.16,
+        damage: 48,
+        explosionRadius: 88,
+        color: 'rgba(255, 210, 92, 0.46)',
+      }),
+    );
+  }
 }

@@ -14,6 +14,7 @@ export class ObjectiveSystem {
 
       if (distance(actor.position, controlPoint.position) <= controlPoint.radius + actor.radius) {
         teamsInside.add(actor.team);
+        actor.objectiveTime += dt;
       }
     }
 

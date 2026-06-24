@@ -5,7 +5,7 @@ import {
   TEAM_BLUE,
   TEAM_RED,
 } from '../game/constants';
-import { ShieldWallEffect } from '../entities/Ability';
+import { ExplosionEffect, FieldEffect, ShieldWallEffect } from '../entities/Ability';
 import { Projectile } from '../entities/Projectile';
 import type { Actor, HeroDefinition, Vector2 } from '../game/types';
 import { add, angleOf, fromAngle, scale } from '../game/types';
@@ -14,20 +14,30 @@ import type { Game } from '../game/Game';
 export const createBulwark = (): HeroDefinition => ({
   type: 'bulwark',
   name: 'Bulwark',
+  role: 'Tank',
+  tagline: 'Frontline brawler with a shotgun, shield wall, and fortify.',
+  primaryLabel: 'Shotgun',
   maxHealth: 235,
   speed: 190,
   radius: 22,
+  color: '#4aa3ff',
+  accent: '#ffd86a',
+  shape: 'shield',
+  magazineSize: 6,
+  reloadSeconds: 1.65,
   primaryCooldown: 0.72,
   abilityCooldown: 8,
   shiftCooldown: 8.5,
   abilityLabel: 'Shield',
   shiftLabel: 'Fortify',
+  ultimateLabel: 'Aegis Zone',
   primary: (actor, aim, game) => fireShotgun(actor, aim, game),
   ability: (actor, aim, game) => deployShield(actor, aim, game),
   shift: (actor) => {
     actor.damageReductionTimer = DAMAGE_REDUCTION_SECONDS;
     actor.damageReductionMultiplier = 0.4;
   },
+  ultimate: (actor, aim, game) => aegisZone(actor, aim, game),
 });
 
 function fireShotgun(actor: Actor, aim: Vector2, game: Game): void {
@@ -62,4 +72,24 @@ function deployShield(actor: Actor, aim: Vector2, game: Game): void {
     : { x: center.x - 62, y: center.y - 10, width: 124, height: 20 };
 
   game.addEffect(new ShieldWallEffect(actor.team, rect, 4.4));
+}
+
+function aegisZone(actor: Actor, aim: Vector2, game: Game): void {
+  actor.damageReductionTimer = 4.2;
+  actor.damageReductionMultiplier = 0.35;
+  deployShield(actor, aim, game);
+  deployShield(actor, scale(aim, -1), game);
+  game.addEffect(
+    new FieldEffect({
+      team: actor.team,
+      ownerId: actor.id,
+      position: actor.position,
+      radius: 138,
+      duration: 4.2,
+      color: 'rgba(90, 180, 255, 0.28)',
+      healPerSecond: 10,
+      slowMultiplier: 0.72,
+    }),
+  );
+  game.addEffect(new ExplosionEffect(actor.position, 138, 0.35, 'rgba(245, 214, 92, 0.28)'));
 }
